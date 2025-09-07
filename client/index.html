@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KrishiSetu — Smart Crop Advisor</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --card: #1c2541;
+      --accent: #5bc0be;
+      --text: #eaeff3;
+      --muted: #9fb0c9;
+      --nav-gradient: linear-gradient(90deg, #0b132b, #1c2541);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body{height:100%}
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg), #121826 60%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* NAVBAR */
+    header {
+      background: var(--nav-gradient);
+      border-bottom: 1px solid #21314f;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .brand-logo {
+      width:44px;height:44px;border-radius:8px;
+      display:inline-flex;align-items:center;justify-content:center;
+      background:var(--accent); color:#0c192d; font-weight:800; box-shadow:0 3px 6px rgba(0,0,0,.3);
+      font-size:1.1rem;
+    }
+    .header-actions { display:flex; gap:12px; align-items:center; }
+    .welcome { font-size:0.95rem; opacity:.9; margin-right:6px; }
+    .nav-btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0c192d;
+    }
+    .nav-btn:hover { transform:translateY(-2px); box-shadow:0 6px 12px rgba(0,0,0,.25); }
+
+    .lang-select {
+      background:#0f1b33; color:var(--text); border:1px solid #2a4265; padding:6px 10px; border-radius:6px;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 80px 20px;
+      /* optionally show hero image — put an image at client/assets/hero.jpg and uncomment next line:
+         background-image: url('assets/hero.jpg');
+         background-size: cover;
+         background-position: center;
+         background-blend-mode: overlay;
+         background-color: rgba(11,19,43,0.6);
+      */
+      background: radial-gradient(circle at top, #1c2541, transparent 60%);
+    }
+    .hero h2 { font-size:2.4rem; margin-bottom:12px; color:var(--accent); }
+    .hero p { max-width:760px; margin:0 auto 20px; opacity:.95; font-size:1.05rem; }
+    .hero button {
+      background: var(--accent); color:#0c192d; padding:14px 28px; border-radius:10px; border:none; font-weight:700;
+      cursor:pointer; transition:all .25s;
+    }
+    .hero button:hover { transform:scale(1.03); box-shadow:0 8px 18px rgba(0,0,0,.35); }
+
+    .wrap { max-width:1200px; margin:0 auto; padding:0 16px; }
+
+    .features {
+      display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:24px; margin:50px 0;
+    }
+    .feature {
+      background:var(--card); padding:24px; border-radius:14px; border:1px solid #273a5c; text-align:center;
+      transition:transform .2s, box-shadow .2s;
+    }
+    .feature:hover { transform:translateY(-6px); box-shadow:0 10px 24px rgba(0,0,0,.35); }
+    .feature h3 { color:var(--accent); margin-bottom:8px; }
+
+    main { padding:30px 0 60px; }
+    .grid { display:grid; gap:24px; grid-template-columns: repeat(auto-fit, minmax(360px,1fr)); }
+    .card {
+      background: linear-gradient(160deg, var(--card), #18223f);
+      border:1px solid #273a5c; border-radius:18px; padding:22px; box-shadow:0 8px 24px rgba(0,0,0,.35);
+    }
+    .card h3 { margin:0 0 16px; color:var(--accent); font-size:1.2rem; }
+    .kv { display:grid; grid-template-columns:140px 1fr; gap:12px; margin-bottom:12px; align-items:center; }
+    label { color:var(--muted); font-size:0.95rem; }
+    input {
+      background:#0f1b33; border:1px solid #274063; color:var(--text); padding:10px; border-radius:8px;
+      font-size:1rem; width:100%;
+    }
+    input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 2px rgba(91,192,190,.2); }
+    .actions-row { margin-top:12px; display:flex; gap:12px; flex-wrap:wrap; }
+    .chip { display:inline-block; padding:6px 12px; margin:4px; border-radius:999px; border:1px solid #2a4265; background:#0f1b33; }
+
+    footer { text-align:center; padding:22px; border-top:1px solid #21314f; margin-top:40px; opacity:.8; }
+
+    /* small screens */
+    @media (max-width:520px){
+      .kv { grid-template-columns: 1fr; }
+      .brand-logo { width:38px;height:38px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">🌾</div>
+      <div>KrishiSetu</div>
+    </div>
+
+    <div class="header-actions">
+      <div class="welcome" id="welcomeText"></div>
+
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+
+      <button class="nav-btn" id="dashBtn" data-i18n="dashboard">📊 Dashboard</button>
+      <button class="nav-btn" id="logoutBtn" data-i18n="logout">🚪 Logout</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2 data-i18n="hero_title">Smart Farming Made Simple</h2>
+    <p data-i18n="hero_desc">Get AI-powered, hyper-local crop guidance based on soil, weather, and market trends. Empowering farmers for better yield and sustainable growth.</p>
+    <button id="startBtn" data-i18n="start_now">Start Now</button>
+  </section>
+
+  <div class="wrap">
+    <section class="features">
+      <div class="feature"><h3>🌱 <span data-i18n="soil">Soil Insights</span></h3><p data-i18n="soil_desc">Analyze soil pH, moisture, and nutrients to suggest the right crops.</p></div>
+      <div class="feature"><h3>☀️ <span data-i18n="weather">Weather Ready</span></h3><p data-i18n="weather_desc">Integrates local forecasts to guide timely sowing and harvesting.</p></div>
+      <div class="feature"><h3>📈 <span data-i18n="market">Market Trends</span></h3><p data-i18n="market_desc">Check demand and prices before choosing your crops.</p></div>
+    </section>
+  </div>
+
+  <main class="wrap" id="quickStart">
+    <section class="grid">
+      <div class="card">
+        <h3 data-i18n="quick_start">Quick Start</h3>
+
+        <div class="kv"><label data-i18n="location">Location</label><input id="location" placeholder="Varanasi, UP" /></div>
+        <div class="kv"><label data-i18n="ph">Soil pH</label><input id="ph" type="number" step="0.1" placeholder="6.5" /></div>
+        <div class="kv"><label data-i18n="moisture">Moisture (%)</label><input id="moisture" type="number" step="1" placeholder="35" /></div>
+        <div class="kv"><label data-i18n="npk">N-P-K</label><input id="npk" placeholder="80-40-40" /></div>
+        <div class="kv"><label data-i18n="last_crop">Last Crop</label><input id="lastCrop" placeholder="Wheat" /></div>
+
+        <div class="actions-row">
+          <button id="recommendBtn" data-i18n="get_reco">Get Recommendations</button>
+          <button class="nav-btn" id="saveBtn" style="background:#0f1b33;border:1px solid #274063;color:var(--text)" data-i18n="save_local">Save Locally</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="recommendations">Recommendations</h3>
+        <div id="recoBox" class="muted" style="min-height:160px;padding-top:6px">Fill details and click "Get Recommendations"</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© <span id="yr"></span> KrishiSetu. <span data-i18n="footer">Built to empower farmers.</span></footer>
+
+  <script>
+    const API_BASE = "http://localhost:8080/api";
+    document.getElementById("yr").textContent = new Date().getFullYear();
+
+    /* -------------------------
+       TRANSLATIONS (EN / HI)
+       ------------------------- */
+    const translations = {
+      en: {
+        dashboard: "Dashboard",
+        logout: "Logout",
+        hero_title: "Smart Farming Made Simple",
+        hero_desc: "Get AI-powered, hyper-local crop guidance based on soil, weather, and market trends. Empowering farmers for better yield and sustainable growth.",
+        start_now: "Start Now",
+        soil: "Soil Insights",
+        soil_desc: "Analyze soil pH, moisture, and nutrients to suggest the right crops.",
+        weather: "Weather Ready",
+        weather_desc: "Integrates local forecasts to guide timely sowing and harvesting.",
+        market: "Market Trends",
+        market_desc: "Check demand and prices before choosing your crops.",
+        quick_start: "Quick Start",
+        location: "Location",
+        ph: "Soil pH",
+        moisture: "Moisture (%)",
+        npk: "N-P-K",
+        last_crop: "Last Crop",
+        get_reco: "Get Recommendations",
+        save_local: "Save Locally",
+        recommendations: "Recommendations",
+        footer: "Built to empower farmers."
+      },
+      hi: {
+        dashboard: "डैशबोर्ड",
+        logout: "लॉगआउट",
+        hero_title: "स्मार्ट खेती अब आसान",
+        hero_desc: "मिट्टी, मौसम और बाजार के रुझानों पर आधारित AI सलाह। किसानों को बेहतर उपज और सतत विकास के लिए सक्षम बनाना।",
+        start_now: "शुरू करें",
+        soil: "मिट्टी की जानकारी",
+        soil_desc: "मिट्टी का pH, नमी और पोषक तत्वों का विश्लेषण करके सही फसल की सलाह।",
+        weather: "मौसम तैयार",
+        weather_desc: "स्थानीय पूर्वानुमान से समय पर बुआई और कटाई का मार्गदर्शन।",
+        market: "बाज़ार रुझान",
+        market_desc: "फसल चुनने से पहले मांग और कीमतों की जांच करें।",
+        quick_start: "त्वरित शुरुआत",
+        location: "स्थान",
+        ph: "मिट्टी pH",
+        moisture: "नमी (%)",
+        npk: "N-P-K",
+        last_crop: "पिछली फसल",
+        get_reco: "सलाह लें",
+        save_local: "स्थानीय रूप से सहेजें",
+        recommendations: "अनुशंसाएँ",
+        footer: "किसानों को सशक्त बनाने के लिए बनाया गया।"
+      }
+    };
+
+    // load/apply language preference
+    const langSelect = document.getElementById("langSelect");
+    const savedLang = localStorage.getItem("lang") || "en";
+    langSelect.value = savedLang;
+    applyLanguage(savedLang);
+    langSelect.addEventListener("change", (e) => {
+      localStorage.setItem("lang", e.target.value);
+      applyLanguage(e.target.value);
+    });
+
+    function applyLanguage(lang) {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+    }
+
+    /* -------------------------
+       Auth & Nav behavior
+       ------------------------- */
+    const token = localStorage.getItem("token");
+    const farmerName = localStorage.getItem("farmerName");
+    if (!token) {
+      // if not logged in redirect to login page
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("welcomeText").textContent = `Welcome, ${farmerName || "Farmer"} 👨‍🌾`;
+    }
+
+    document.getElementById("dashBtn").onclick = () => window.location.href = "dashboard.html";
+    document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); window.location.href = "login.html"; };
+    document.getElementById("startBtn").onclick = () => document.getElementById("quickStart").scrollIntoView({behavior:'smooth'});
+
+    /* -------------------------
+       Advice request handling
+       ------------------------- */
+
+    // normalize backend responses into { recommended, options[], reasoning }
+    function normalizeAdviceShape(data) {
+      if (!data) return null;
+
+      // shape: { advice: {...} }
+      if (data.advice) return data.advice;
+
+      // shape: { recommended, reasoning, options }
+      if (data.recommended || data.recommended_crop) {
+        return {
+          recommended: data.recommended || data.recommended_crop,
+          options: data.options || (data.recommended ? [data.recommended] : []),
+          reasoning: data.reasoning || data.reason || ""
+        };
+      }
+
+      // shape: { readingId, advice: {...} } handled above
+      // shape: { recommended: 'X', options: ['a','b'] } handled
+      // fallback: return null
+      return null;
+    }
+
+    function renderAdviceBox(advice) {
+      if (!advice) {
+        document.getElementById("recoBox").textContent = "No advice returned";
+        return;
+      }
+
+      // ensure options array
+      const options = Array.isArray(advice.options) ? advice.options.slice(0,5) : [];
+      // if options absent but recommended present, create a short list
+      if (options.length === 0 && advice.recommended) options.push(advice.recommended);
+
+      const recommended = advice.recommended || (options[0] || "—");
+      const reasoning = advice.reasoning || "No reasoning provided";
+
+      const optsHtml = options.length
+        ? `<div style="margin-top:10px"><strong>Other options:</strong><br>${options.map(o => `<span class="chip">${o}</span>`).join(" ")}</div>`
+        : "";
+
+      document.getElementById("recoBox").innerHTML = `
+        <div><strong>Recommended Crop:</strong> <span class="chip">${recommended}</span></div>
+        <div style="margin-top:10px"><strong>Reasoning:</strong><br>${reasoning}</div>
+        ${optsHtml}
+      `;
+    }
+
+    document.getElementById("recommendBtn").addEventListener("click", async () => {
+      const payload = {
+        location: document.getElementById("location").value.trim() || null,
+        ph: document.getElementById("ph").value || null,
+        moisture: document.getElementById("moisture").value || null,
+        npk: document.getElementById("npk").value.trim() || null,
+        lastCrop: document.getElementById("lastCrop").value.trim() || null
+      };
+
+      // show loading state
+      document.getElementById("recoBox").textContent = "Fetching recommendations...";
+
+      try {
+        const resp = await fetch(`${API_BASE}/advice`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const body = await resp.json().catch(()=> null);
+        if (!resp.ok) {
+          if (resp.status === 401) {
+            alert(body?.error || "Session expired. Please login again.");
+            localStorage.clear();
+            window.location.href = "login.html";
+            return;
+          }
+          alert(body?.error || "Failed to fetch recommendations");
+          document.getElementById("recoBox").textContent = "Failed to fetch recommendations";
+          return;
+        }
+
+        // normalize shapes and render
+        const advice = normalizeAdviceShape(body);
+        renderAdviceBox(advice);
+
+        // store lastAdvice locally for dashboard optimistic render
+        try {
+          const last = {
+            location: payload.location,
+            ph: payload.ph,
+            moisture: payload.moisture,
+            npk: payload.npk,
+            lastCrop: payload.lastCrop,
+            recommended: advice ? (advice.options && advice.options[0]) || advice.recommended : null,
+            options: advice?.options || []
+          };
+          localStorage.setItem("lastAdvice", JSON.stringify(last));
+        } catch(e) { /* ignore storage errors */ }
+
+      } catch (err) {
+        console.error("Recommendation error:", err);
+        alert("Server error, please try again");
+        document.getElementById("recoBox").textContent = "Server error — try again later.";
+      }
+    });
+
+    // Save locally button (mirrors earlier behavior)
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const data = {
+        location: document.getElementById("location").value,
+        ph: document.getElementById("ph").value,
+        moisture: document.getElementById("moisture").value,
+        npk: document.getElementById("npk").value,
+        lastCrop: document.getElementById("lastCrop").value,
+        when: new Date().toISOString()
+      };
+      localStorage.setItem("krishiSetuLocal", JSON.stringify(data));
+      alert("Data saved locally!\n\n" + JSON.stringify(data, null, 2));
+    });
+
+  </script>
+</body>
+</html>
+<!-- Somewhere in your hero section -->
+<section id="home">
+  
+
+  <div class="btn">
+    
+  </div>
+
+  <!-- Weather widget -->
+  <div id="weatherBox" style="margin-top:20px;font-size:16px;font-weight:600;color:#a83535;">
+    🌤 Loading weather...
+  </div>
+</section>
+
+<!-- at the bottom before </body> -->
+<script>
+  const API_KEY = "YOUR_OPENWEATHERMAP_KEY"; // replace with your API key
+  const CITY = "Ravangla";                   // example: NIT Sikkim location
+  const COUNTRY = "IN";                      // India
+
+  async function loadWeather() {
+    try {
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${CITY},${COUNTRY}&appid=${API_KEY}&units=metric`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch weather");
+      const data = await res.json();
+
+      const temp = Math.round(data.main.temp);
+      const desc = data.weather[0].description;
+      const icon = data.weather[0].icon;
+
+      document.getElementById("weatherBox").innerHTML = `
+        <img src="https://openweathermap.org/img/wn/${icon}@2x.png" 
+             alt="${desc}" style="vertical-align:middle;width:40px;height:40px;">
+        ${CITY}: ${temp}°C, ${desc}
+      
+    }
+  }
+
+  loadWeather();
+</script>

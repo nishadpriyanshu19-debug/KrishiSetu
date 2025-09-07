@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>KrishiSetu — Dashboard</title>
+  <style>
+    :root{
+      --bg:#0b132b;
+      --card:#1c2541;
+      --accent:#5bc0be;
+      --red:#ef476f;
+      --text:#eaeff3;
+      --muted:#9fb0c9;
+      --nav-gradient: linear-gradient(90deg,#0b132b,#1c2541);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family: "Segoe UI", Roboto, Arial, system-ui, -apple-system;
+      background: linear-gradient(160deg,var(--bg),#121826 60%);
+      color:var(--text);
+      min-height:100vh;
+      line-height:1.5;
+    }
+
+    /* NAV */
+    header {
+      background: var(--nav-gradient);
+      border-bottom: 1px solid #21314f;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+    .brand {
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .brand-logo {
+      width:44px;height:44px;border-radius:10px;
+      background:var(--accent); color:#0c192d; display:flex;
+      align-items:center; justify-content:center; font-weight:bold;
+      box-shadow:0 3px 6px rgba(0,0,0,0.25);
+      font-size:1.2rem;
+    }
+    header h1 { font-size:1.25rem; color:var(--text); margin:0; font-weight:700; letter-spacing:0.2px; }
+    .header-actions { display:flex; gap:10px; align-items:center; }
+
+    .welcome { font-size:0.95rem; color:#d9f7f2; opacity:0.95; margin-right:8px; }
+
+    .nav-btn, .logout-btn {
+      background: var(--accent);
+      border: none;
+      padding: 8px 12px;
+      border-radius:8px;
+      font-weight:700;
+      cursor:pointer;
+      color:#0c192d;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .nav-btn:hover, .logout-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.4); }
+    .logout-btn { background: var(--red); color:#fff; }
+
+    /* LAYOUT */
+    .wrap{ max-width:1100px; margin:24px auto; padding:0 18px; }
+    .welcome-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+
+    h2 { font-size:1.75rem; margin: 6px 0 14px; color:var(--accent); }
+
+    /* GRID CARDS */
+    .history-grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap:22px;
+      margin-top:12px;
+    }
+    .card{
+      background: linear-gradient(160deg,var(--card),#18223f);
+      padding:18px;
+      border-radius:14px;
+      border:1px solid #273a5c;
+      box-shadow: 0 8px 20px rgba(0,0,0,.28);
+    }
+    .card h3{
+      margin:0 0 10px; font-size:1rem; color:var(--accent);
+      border-bottom:1px solid #2a3b55; padding-bottom:8px;
+    }
+    .card p{ margin:8px 0; font-size:0.95rem; color:var(--text); }
+    .card b{ color:#dff9f6; }
+
+    .muted{ color:var(--muted); font-size:0.95rem; }
+
+    .actions{ margin-top:20px; display:flex; gap:12px; flex-wrap:wrap; }
+    .btn{ background:var(--accent); border:none; border-radius:8px; padding:10px 16px; cursor:pointer; font-weight:700; color:#0c192d; }
+    .btn.danger{ background:var(--red); color:#fff; }
+
+    footer{ text-align:center; padding:20px; border-top:1px solid #21314f; margin-top:40px; font-size:0.9rem; opacity:0.75; color:var(--muted) }
+
+    @media (max-width:620px){
+      .history-grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">🌾</div>
+      <div>
+        <h1>KrishiSetu — Dashboard</h1>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="welcome" id="headerWelcome">Welcome, Farmer</div>
+      <button class="nav-btn" id="advisorBtn">📊 Advisor</button>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="welcome-row">
+      <div>
+        <div style="font-size:.95rem;color:var(--muted)">👋 Logged in as</div>
+        <div id="welcomeMsg" style="font-size:1.15rem;font-weight:700;margin-top:6px">Farmer</div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn" id="goAdvisor">Go to Crop Advisor</button>
+        <button class="btn danger" id="clearBtn">Clear History</button>
+      </div>
+    </div>
+
+    <h2>Your Saved History</h2>
+    <div id="historyBox" class="history-grid">
+      <!-- populated by JS -->
+    </div>
+  </main>
+
+  <footer>© <span id="yr"></span> KrishiSetu. Empowering Farmers.</footer>
+
+  <script>
+    const API_BASE = "http://localhost:8080/api";
+    document.getElementById("yr").textContent = new Date().getFullYear();
+
+    const token = localStorage.getItem("token");
+    const farmerName = localStorage.getItem("farmerName");
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    // set header/welcome text
+    const displayName = farmerName || "Farmer";
+    document.getElementById("welcomeMsg").textContent = displayName;
+    document.getElementById("headerWelcome").textContent = "👋 Welcome, " + displayName;
+
+    async function loadHistory() {
+      const box = document.getElementById("historyBox");
+      box.innerHTML = `<div class="muted">Loading...</div>`;
+      try {
+        const resp = await fetch(`${API_BASE}/advice/history`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await resp.json().catch(()=>null);
+
+        if (!resp.ok) {
+          box.innerHTML = `<div class="muted">${(data && (data.error || data.message)) || 'Failed to load history'}</div>`;
+          return;
+        }
+
+        if (!Array.isArray(data) || data.length === 0) {
+          // optimistic: show lastAdvice saved by index page (if any)
+          const last = localStorage.getItem("lastAdvice");
+          if (last) {
+            const obj = JSON.parse(last);
+            box.innerHTML = `
+              <div class="card">
+                <h3>Just now</h3>
+                <p><b>Location:</b> ${escapeHtml(obj.location) || "—"}</p>
+                <p><b>Soil pH:</b> ${escapeHtml(obj.ph) || "—"}</p>
+                <p><b>Moisture:</b> ${escapeHtml(obj.moisture) || "—"}%</p>
+                <p><b>NPK:</b> ${escapeHtml(obj.npk) || "—"}</p>
+                <p><b>Last Crop:</b> ${escapeHtml(obj.lastCrop) || "—"}</p>
+                <p><b>Recommendation:</b> ${escapeHtml(obj.recommended) || "—"}</p>
+                <p style="margin-top:10px"><small class="muted">Saved locally — will appear in server history shortly.</small></p>
+              </div>`;
+            return;
+          }
+
+          box.innerHTML = `<div class="muted">No saved records yet.</div>`;
+          return;
+        }
+
+        // render history cards
+        box.innerHTML = data.map(h => `
+          <div class="card">
+            <h3>${h.created_at ? new Date(h.created_at).toLocaleString() : "—"}</h3>
+            <p><b>Location:</b> ${escapeHtml(h.location) || "—"}</p>
+            <p><b>Soil pH:</b> ${(h.ph!==null && h.ph!==undefined) ? Number(h.ph).toFixed(2) : "—"}</p>
+            <p><b>Moisture:</b> ${escapeHtml(h.moisture) || "—"}%</p>
+            <p><b>NPK:</b> ${escapeHtml(h.npk) || "—"}</p>
+            <p><b>Last Crop:</b> ${escapeHtml(h.lastCrop) || "—"}</p>
+            <p><b>Recommendation:</b> ${escapeHtml(h.recommended) || "—"}</p>
+          </div>
+        `).join("");
+
+      } catch (err) {
+        console.error("History load error:", err);
+        document.getElementById("historyBox").innerHTML = "<div class='muted'>Error connecting to server.</div>";
+      }
+    }
+
+    // clear history (DELETE)
+    document.getElementById("clearBtn").addEventListener("click", async () => {
+      if (!confirm("Are you sure you want to clear all history?")) return;
+      try {
+        const resp = await fetch(`${API_BASE}/advice/history`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (resp.ok) {
+          alert("History cleared");
+          loadHistory();
+        } else {
+          const data = await resp.json().catch(()=>null);
+          alert((data && (data.error||data.message)) || "Failed to clear history");
+        }
+      } catch (err) {
+        console.error("Clear error:", err);
+        alert("Server error");
+      }
+    });
+
+    // navigation buttons
+    document.getElementById("goAdvisor").addEventListener("click", ()=> window.location.href = "index.html");
+    document.getElementById("advisorBtn").addEventListener("click", ()=> window.location.href = "index.html");
+    document.getElementById("logoutBtn").addEventListener("click", ()=> { localStorage.clear(); window.location.href = "login.html"; });
+
+    // simple HTML escape for safety when inserting into innerHTML
+    function escapeHtml(str){
+      if (str === undefined || str === null) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // initial load
+    loadHistory();
+  </script>
+</body>
+</html>
